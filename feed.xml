@@ -6,7 +6,25 @@
     <description>Notes on models, systems, and being human — in English and Chinese.</description>
     <atom:link href="https://chenhuiyu.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <language>en-SG</language>
-    <lastBuildDate>Mon, 02 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Recursive Self-Improvement：当 AI 开始研究如何改进自己</title>
+      <link>https://chenhuiyu.github.io/blog/recursive-self-improvement-zh</link>
+      <guid isPermaLink="true">https://chenhuiyu.github.io/blog/recursive-self-improvement-zh</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <dc:language>zh-CN</dc:language>
+      <category>NLP Insights</category>
+      <description>从自我反思到自动化 AI 研发：递归自我改进的数学原理、研究进展、评估方法与增长边界。</description>
+    </item>
+    <item>
+      <title>Recursive Self-Improvement: When AI Starts Researching How to Improve Itself</title>
+      <link>https://chenhuiyu.github.io/blog/recursive-self-improvement-en</link>
+      <guid isPermaLink="true">https://chenhuiyu.github.io/blog/recursive-self-improvement-en</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <dc:language>en</dc:language>
+      <category>NLP Insights</category>
+      <description>From self-refinement to automated AI R&amp;D: the mathematics, research evidence, evaluation methodology and limits of recursive self-improvement.</description>
+    </item>
     <item>
       <title>KV cache 从零实现：两层 Decoder、位置偏移与正确性验证</title>
       <link>https://chenhuiyu.github.io/blog/llm-infra-kv-cache-zh</link>
@@ -258,24 +276,6 @@
       <dc:language>en</dc:language>
       <category>HSTU</category>
       <description>Compare softmax attention with pointwise aggregation and trace U/Q/K/V, normalization and residual paths.</description>
-    </item>
-    <item>
-      <title>Scaling HSTU: ragged execution, candidate amortization and content features</title>
-      <link>https://chenhuiyu.github.io/blog/hstu-scale-en</link>
-      <guid isPermaLink="true">https://chenhuiyu.github.io/blog/hstu-scale-en</guid>
-      <pubDate>Thu, 10 Sep 2026 00:00:00 GMT</pubDate>
-      <dc:language>en</dc:language>
-      <category>HSTU</category>
-      <description>Separate variable-length waste, candidate-dependent work and content embeddings to connect recommendation with multimodal understanding.</description>
-    </item>
-    <item>
-      <title>HSTU starts with a question: which sequence are we predicting?</title>
-      <link>https://chenhuiyu.github.io/blog/hstu-sequence-en</link>
-      <guid isPermaLink="true">https://chenhuiyu.github.io/blog/hstu-sequence-en</guid>
-      <pubDate>Thu, 10 Sep 2026 00:00:00 GMT</pubDate>
-      <dc:language>en</dc:language>
-      <category>HSTU</category>
-      <description>Separate content, actions, targets and candidates; understand sequential transduction and leakage boundaries.</description>
     </item>
   </channel>
 </rss>
