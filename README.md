@@ -1,4 +1,6 @@
-# chenhuiyu.github.io
+# Huiyu Chen · 工程实验与研究笔记
+
+[按用途搜索全部项目](https://chenhuiyu.github.io/repo-atlas/?lang=zh) · [Browse in English](https://chenhuiyu.github.io/repo-atlas/) · [个人网站](https://chenhuiyu.github.io/)
 
 [![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/chenhuiyu.github.io)](https://github.com/chenhuiyu/chenhuiyu.github.io/commits)
 [![Stars](https://img.shields.io/github/stars/chenhuiyu/chenhuiyu.github.io?style=flat)](https://github.com/chenhuiyu/chenhuiyu.github.io/stargazers)
