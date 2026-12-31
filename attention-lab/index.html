@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can you break attention? · TensorCinema</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attention Lab · TensorCinema</title>
 <style>
-*{box-sizing:border-box}body{background:#111420;color:#f7f5ed;font:16px/1.5 system-ui;margin:0 auto;padding:24px 5%;max-width:920px}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav,footer{font:14px monospace}a,b,output{color:#95eed1}h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.05em;line-height:1.05;margin:38px 0 12px}p{color:#c1c6de}main{background:#20253a;padding:5%;border-radius:20px;margin:22px 0}button,select{background:#303752;color:white;font:inherit;border:1px solid #737a98;padding:8px 12px;border-radius:10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#95eed1;color:#101622}input{width:100%;accent-color:#95eed1;margin:18px 0;height:20px}#bars{margin:24px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font:14px monospace}.track{height:124px;display:flex;align-items:end;background:#121727;border-radius:8px;overflow:hidden;margin:10px 0}.fill{width:100%;background:#95eed1}.masked{background:repeating-linear-gradient(135deg,#191d2c 0 6px,#363d58 6px 8px)}summary{cursor:pointer}footer{margin:32px 0}code{overflow-wrap:anywhere;color:#ffc49d}
+*{box-sizing:border-box}body{background:#111420;color:#f7f5ed;font:16px/1.5 system-ui;margin:0 auto;padding:24px 5%;max-width:920px}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav,footer{font:14px monospace}a,b,output{color:#95eed1}h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.05em;line-height:1.05;margin:38px 0 12px}p{color:#c1c6de}main{background:#20253a;padding:5%;border-radius:20px;margin:22px 0}button,select{background:#303752;color:white;font:inherit;border:1px solid #737a98;padding:8px 12px;border-radius:10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#95eed1;color:#101622}input{width:100%;accent-color:#95eed1;margin:18px 0;height:20px}#bars{margin:24px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-wrap:anywhere;gap:8px;text-align:center;font:clamp(11px,3vw,14px) monospace}.track{height:124px;display:flex;align-items:end;background:#121727;border-radius:8px;overflow:hidden;margin:10px 0}.fill{width:100%;background:#95eed1}.masked{background:repeating-linear-gradient(135deg,#191d2c 0 6px,#363d58 6px 8px)}summary{cursor:pointer}footer{margin:32px 0}code{overflow-wrap:anywhere;color:#ffc49d}
 </style>
-<nav><a href="https://github.com/chenhuiyu/tensorcinema">◩ TensorCinema / 01</a><button id="lang">中文</button></nav>
-<h1 id="title"></h1><p id="intro"></p>
+<nav><a href="https://github.com/chenhuiyu/tensorcinema">◩ TensorCinema / Attention Lab</a><button id="lang">中文</button></nav>
+<div class="line" style="margin-top:24px"><button id="one"></button><button id="two"></button><button id="three"></button></div><h1 id="title"></h1><p id="intro"></p>
 <main><div class="line"><label for="temp" id="label"></label><output id="val"></output></div><input id="temp" type="range" min="1" max="40" value="10">
 <div class="line"><button id="mask"></button><button id="reset"></button></div>
 <div id="bars"></div><b id="result" aria-live="polite"></b><p id="hint"></p>
@@ -14,12 +14,54 @@ const el=id=>document.getElementById(id), params=new URLSearchParams(location.se
 let zh=params.get('lang')==='zh', masked=params.get('m')==='1';
 el('temp').value=params.get('t')||10;
 const tr=(en,cn)=>zh?cn:en, put=(id,en,cn)=>el(id).textContent=tr(en,cn);
+let scene = ['2','3'].includes(params.get('lab')) ? Number(params.get('lab')) : 1;
+const slider=el('temp');
+function setup(fromLink=false){
+  const [min,max,start]=[[1,40,10],[1,10,6],[-10,10,2]][scene-1];
+  slider.min=min;slider.max=max;
+  slider.value=fromLink && params.has('t') ? params.get('t') : start;
+  if(!fromLink) masked=false;
+  render();
+}
+['one','two','three'].forEach((id,i)=>el(id).onclick=()=>{scene=i+1;setup()});
+function showLab(){
+  const scale=scene===2, v=Number(slider.value),d=2**v;
+  const z=scale ? [-1,-.5,0,1].map(x=>x*(masked?1:Math.sqrt(d))) : [0,0,0,Math.log(3)];
+  const w=z.map(x=>Math.exp(x-Math.max(...z)));
+  const p=w.map(x=>x/w.reduce((a,b)=>a+b));
+  const values=[2,2,2,masked?0:v];
+  const y=p.reduce((sum,x,i)=>sum+x*values[i],0);
+  put('title',scale?'Why divide by √d?':'Can half the weight do nothing?',scale?'为什么要除以 √d？':'一半的权重，零贡献？');
+  put('intro',scale?'Keep D below 60% as the head grows to 1,024 dimensions. Compare the same scores with scaling on and off.':'D gets 50% of the attention. Change its value until the weighted output is zero. Then mute D and compare.',scale?'把头维度调到 1024，同时让 D 的权重低于 60%。切换缩放，比较同一组点积。':'D 占一半注意力。调节它的值，让加权输出恰好为零。再把 D 的值归零，看看结果。');
+  put('label',scale?'Head dimension':'Value of D',scale?'注意力头维度':'D 的值');
+  el('val').textContent=scale?d:v;
+  put('mask',scale?(masked?'√d scaling on':'√d scaling off'):(masked?'D muted':'Mute D'),scale?(masked?'已除以 √d':'未除以 √d'):(masked?'D 已归零':'将 D 归零'));
+  slider.disabled=!scale&&masked;
+  el('bars').innerHTML=p.map((x,i)=>'<div>'+'ABCD'[i]+'<div class="track"><div class="fill" style="height:'+100*x+'%;background:'+(i===3?'#ffc49d':'#95eed1')+'"></div></div>'+(100*x).toFixed(2)+'%<br><br>'+(scale?'z '+z[i].toFixed(2):'V '+values[i]+'<br>× w<br>'+ (x*values[i]).toFixed(2))+'</div>').join('');
+  const solved=scale?d===1024&&p[3]<.6:Math.abs(y)<1e-9;
+  el('result').textContent=(solved?tr('Solved! ','成功！ '):'')+(scale?'D = '+(100*p[3]).toFixed(2)+'%':tr('Output','加权输出')+' = '+(Math.abs(y)<1e-9?0:y).toFixed(2));
+  if(scale){
+    put('hint','Each z is a logit. Compare d = 2 and d = 1024. Which setting keeps the bars still?','z 表示送入 softmax 的分数。比较 2 维和 1024 维，哪种设置能让柱高保持不变？');
+    put('math','For independent, zero-mean, unit-variance components, the dot product has variance d. Here we deliberately multiply fixed scores by √d to isolate that typical scale. Real samples vary.','当各分量独立、均值为零、方差为 1 时，点积的方差为 d。这里特意将固定分数乘以 √d 来演示典型量级，实际样本会波动。');
+    document.querySelector('code').textContent='q·k = √d × [−1, −0.5, 0, 1]';
+  }else{
+    put('hint','A, B and C contribute +1 together. D contributes half its value. Muting changes V only.','A、B、C 合计贡献 +1。D 的贡献是它的值的一半。归零只改变 V。');
+    put('math','One scalar output before projection. Fixed logits keep weights constant. A zero value contributes nothing even when its key wins. Masking a key would redistribute its weight.','这里只看投影前的一个标量。固定分数让权重保持不变。即使权重最高，值为零时贡献仍为零。屏蔽键则会重新分配权重。');
+    document.querySelector('code').textContent='softmax([0, 0, 0, ln 3]) · [2, 2, 2, '+values[3]+']';
+  }
+}
 function render(){
+slider.disabled=false;
+put('one','01 Mask','01 掩码');put('two','02 Scale','02 缩放');put('three','03 Values','03 值向量');
+['one','two','three'].forEach((id,i)=>el(id).setAttribute('aria-pressed',scene===i+1));
+document.querySelector('code').textContent='softmax([0, 1, 2, 4] / T + mask)';
 document.documentElement.lang=zh?'zh':'en';
 put('lang','中文','English');put('title','Can C win attention?','能让 C 抢到注意力吗？');
 put('intro','C is reading A B C D. Give C at least 90% of its own attention. Try changing temperature first.','C 正在看 A B C D。让 C 分给自己的注意力达到 90%。先试试只调温度。');
 put('label','Temperature','温度');put('mask',masked?'Causal mask: on':'Causal mask: off',masked?'因果掩码已开启':'因果掩码已关闭');el('mask').setAttribute('aria-pressed',masked);
 put('reset','Reset','重置');put('share','Copy challenge link','复制当前挑战链接');put('repo','Trace your own model →','追踪自己的模型 →');
+put('why','Where do these numbers come from?','这些数字是怎么算的？');
+if(scene!==1)return showLab();
 const T=el('temp').value/10,s=[0,1,2,masked?-Infinity:4],w=s.map(x=>Math.exp((x-Math.max(...s))/T)),p=w.map(x=>x/w.reduce((a,b)=>a+b));
 el('val').textContent=T.toFixed(1);
 el('bars').innerHTML=p.map((x,i)=>'<div>'+'ABCD'[i]+' · '+(s[i]===-Infinity?'−∞':s[i])+'<div class="track '+(i===3&&masked?'masked':'')+'"><div class="fill" style="height:'+100*x+'%"></div></div>'+(100*x).toFixed(2)+'%</div>').join('');
@@ -29,6 +71,6 @@ else if(p[2]<.9)put('hint','D is hidden. Lower T to sharpen the distribution.','
 else put('hint','Now turn the mask off at the same temperature. Watch where the mass goes.','保持温度不变，关掉掩码，看看概率去了哪里。');
 put('why','Where do these numbers come from?','这些数字是怎么算的？');put('math','This browser exercise uses four hand-picked scores for one query. A causal mask blocks future keys, so D gets zero weight. Positive temperature preserves the order of visible scores. Bars show weights before dropout.','这是浏览器里的单行教学算例，四个分数为手动设定。因果掩码屏蔽未来位置 D，使其权重为零。正温度保持可见分数的排序。柱高表示 dropout 前的权重。');
 }
-el('temp').oninput=render;el('mask').onclick=()=>{masked=!masked;render()};el('lang').onclick=()=>{zh=!zh;render()};el('reset').onclick=()=>{masked=false;el('temp').value=10;render()};
-el('share').onclick=async()=>{const url=new URL('https://chenhuiyu.github.io/attention-lab/');url.search=new URLSearchParams({t:el('temp').value,m:+masked,lang:zh?'zh':'en'});try{await navigator.clipboard.writeText(url.href);put('share','Copied!','已复制')}catch{prompt('URL',url.href)}};render()
+el('temp').oninput=render;el('mask').onclick=()=>{masked=!masked;render()};el('lang').onclick=()=>{zh=!zh;render()};el('reset').onclick=()=>setup();
+el('share').onclick=async()=>{const url=new URL('https://chenhuiyu.github.io/attention-lab/');url.search=new URLSearchParams({lab:scene,t:el('temp').value,m:+masked,lang:zh?'zh':'en'});try{await navigator.clipboard.writeText(url.href);put('share','Copied!','已复制')}catch{prompt('URL',url.href)}};setup(true)
 </script></html>
