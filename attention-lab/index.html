@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can you break attention? · TensorCinema</title>
+<style>
+*{box-sizing:border-box}body{background:#111420;color:#f7f5ed;font:16px/1.5 system-ui;margin:0 auto;padding:24px 5%;max-width:920px}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav,footer{font:14px monospace}a,b,output{color:#95eed1}h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.05em;line-height:1.05;margin:38px 0 12px}p{color:#c1c6de}main{background:#20253a;padding:5%;border-radius:20px;margin:22px 0}button,select{background:#303752;color:white;font:inherit;border:1px solid #737a98;padding:8px 12px;border-radius:10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#95eed1;color:#101622}input{width:100%;accent-color:#95eed1;margin:18px 0;height:20px}#bars{margin:24px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font:14px monospace}.track{height:124px;display:flex;align-items:end;background:#121727;border-radius:8px;overflow:hidden;margin:10px 0}.fill{width:100%;background:#95eed1}.masked{background:repeating-linear-gradient(135deg,#191d2c 0 6px,#363d58 6px 8px)}summary{cursor:pointer}footer{margin:32px 0}code{overflow-wrap:anywhere;color:#ffc49d}
+</style>
+<nav><a href="https://github.com/chenhuiyu/tensorcinema">◩ TensorCinema / 01</a><button id="lang">中文</button></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<main><div class="line"><label for="temp" id="label"></label><output id="val"></output></div><input id="temp" type="range" min="1" max="40" value="10">
+<div class="line"><button id="mask"></button><button id="reset"></button></div>
+<div id="bars"></div><b id="result" aria-live="polite"></b><p id="hint"></p>
+<details><summary id="why"></summary><p id="math"></p><code>softmax([0, 1, 2, 4] / T + mask)</code></details></main>
+<footer><button id="share"></button><a id="repo" href="https://github.com/chenhuiyu/tensorcinema#quick-start"></a></footer>
+<script>
+const el=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+let zh=params.get('lang')==='zh', masked=params.get('m')==='1';
+el('temp').value=params.get('t')||10;
+const tr=(en,cn)=>zh?cn:en, put=(id,en,cn)=>el(id).textContent=tr(en,cn);
+function render(){
+document.documentElement.lang=zh?'zh':'en';
+put('lang','中文','English');put('title','Can C win attention?','能让 C 抢到注意力吗？');
+put('intro','C is reading A B C D. Give C at least 90% of its own attention. Try changing temperature first.','C 正在看 A B C D。让 C 分给自己的注意力达到 90%。先试试只调温度。');
+put('label','Temperature','温度');put('mask',masked?'Causal mask: on':'Causal mask: off',masked?'因果掩码已开启':'因果掩码已关闭');el('mask').setAttribute('aria-pressed',masked);
+put('reset','Reset','重置');put('share','Copy challenge link','复制当前挑战链接');put('repo','Trace your own model →','追踪自己的模型 →');
+const T=el('temp').value/10,s=[0,1,2,masked?-Infinity:4],w=s.map(x=>Math.exp((x-Math.max(...s))/T)),p=w.map(x=>x/w.reduce((a,b)=>a+b));
+el('val').textContent=T.toFixed(1);
+el('bars').innerHTML=p.map((x,i)=>'<div>'+'ABCD'[i]+' · '+(s[i]===-Infinity?'−∞':s[i])+'<div class="track '+(i===3&&masked?'masked':'')+'"><div class="fill" style="height:'+100*x+'%"></div></div>'+(100*x).toFixed(2)+'%</div>').join('');
+put('result',(p[2]>=.9?'Solved! ':'')+'C → C = '+(100*p[2]).toFixed(2)+'%',(p[2]>=.9?'成功！ ':'')+'C → C = '+(100*p[2]).toFixed(2)+'%');
+if(!masked)put('hint','D has the highest score. Can changing T ever reverse their order?','D 的分数最高。改变温度能颠倒排序吗？');
+else if(p[2]<.9)put('hint','D is hidden. Lower T to sharpen the distribution.','D 已被遮住。调低温度，让概率更集中。');
+else put('hint','Now turn the mask off at the same temperature. Watch where the mass goes.','保持温度不变，关掉掩码，看看概率去了哪里。');
+put('why','Where do these numbers come from?','这些数字是怎么算的？');put('math','This browser exercise uses four hand-picked scores for one query. A causal mask blocks future keys, so D gets zero weight. Positive temperature preserves the order of visible scores. Bars show weights before dropout.','这是浏览器里的单行教学算例，四个分数为手动设定。因果掩码屏蔽未来位置 D，使其权重为零。正温度保持可见分数的排序。柱高表示 dropout 前的权重。');
+}
+el('temp').oninput=render;el('mask').onclick=()=>{masked=!masked;render()};el('lang').onclick=()=>{zh=!zh;render()};el('reset').onclick=()=>{masked=false;el('temp').value=10;render()};
+el('share').onclick=async()=>{const url=new URL('https://chenhuiyu.github.io/attention-lab/');url.search=new URLSearchParams({t:el('temp').value,m:+masked,lang:zh?'zh':'en'});try{await navigator.clipboard.writeText(url.href);put('share','Copied!','已复制')}catch{prompt('URL',url.href)}};render()
+</script></html>
